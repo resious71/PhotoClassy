@@ -566,7 +566,7 @@ namespace PhotoClassy.ViewModels
             AverageText = estimate.AveragePerFile.HasValue ? TimeFormatter.PerFile(estimate.AveragePerFile.Value) : "-";
             EstimatedTotalText = estimate.EstimatedTotal.HasValue ? TimeFormatter.Full(estimate.EstimatedTotal.Value) : "-";
             RemainingTimeText = estimate.Remaining.HasValue
-                ? $"{TimeFormatter.Full(estimate.Remaining.Value)} ({TimeFormatter.Short(estimate.Remaining.Value)})"
+                ? TimeFormatter.Full(estimate.Remaining.Value)
                 : "-";
             CompletionText = estimate.EstimatedCompletion.HasValue
                 ? TimeFormatter.Completion(estimate.EstimatedCompletion.Value)

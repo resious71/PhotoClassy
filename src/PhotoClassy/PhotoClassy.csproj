@@ -17,6 +17,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Resource Include="..\..\docs\images\logo.png" Link="Assets\logo.png" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Reference Include="System.Windows.Forms" />
   </ItemGroup>
 

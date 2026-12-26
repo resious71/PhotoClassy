@@ -1,4 +1,5 @@
 using System.Windows;
+using PhotoClassy.Services;
 
 namespace PhotoClassy.Views
 {
@@ -7,6 +8,7 @@ namespace PhotoClassy.Views
         public DuplicateConfirmWindow(int duplicateCount, string duplicatesFolder)
         {
             InitializeComponent();
+            WindowTheme.Apply(this);
             CountText.Text = $"중복 파일 {duplicateCount:N0}개가 감지되었습니다.";
             FolderText.Text = duplicatesFolder;
         }

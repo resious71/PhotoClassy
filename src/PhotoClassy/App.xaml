@@ -4,22 +4,10 @@
              StartupUri="Views/MainWindow.xaml"
              DispatcherUnhandledException="OnDispatcherUnhandledException">
     <Application.Resources>
-        <Style TargetType="GroupBox">
-            <Setter Property="Margin" Value="0,0,0,8" />
-            <Setter Property="Padding" Value="8" />
-        </Style>
-        <Style TargetType="Button">
-            <Setter Property="Padding" Value="12,4" />
-            <Setter Property="MinWidth" Value="80" />
-            <Setter Property="Margin" Value="4,0,0,0" />
-        </Style>
-        <Style x:Key="StatLabel" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#555" />
-            <Setter Property="Margin" Value="0,2,8,2" />
-        </Style>
-        <Style x:Key="StatValue" TargetType="TextBlock">
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Margin" Value="0,2,16,2" />
-        </Style>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/Theme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
     </Application.Resources>
 </Application>
