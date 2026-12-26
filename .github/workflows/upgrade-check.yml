@@ -16,10 +16,9 @@ jobs:
           $old = (Get-ChildItem old -Recurse -Filter *.msi)[0].FullName
           $new = (Get-ChildItem new -Recurse -Filter *.msi)[0].FullName
           function Install($m) { $p = Start-Process msiexec -ArgumentList "/i `"$m`" /qn /l*v install.log" -Wait -PassThru; "msiexec exit $($p.ExitCode)"; if ($p.ExitCode) { Get-Content install.log -Tail 40; exit 1 } }
-          $dir = "$env:ProgramFiles\PhotoClassy"
           function Show { Get-ChildItem $dir -Include *.exe,*.dll,config.json -Recurse | % { "$($_.Name) $($_.VersionInfo.FileVersion)" }; icacls "$dir\config.json"
-            Get-ItemProperty HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\* | ? DisplayName -like 'PhotoClassy*' | % { "installed: $($_.DisplayName) $($_.DisplayVersion)" } }
-          '--- old'; Install $old; Show
+            Get-ItemProperty HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*, HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\* | ? DisplayName -like 'PhotoClassy*' | % { "installed: $($_.DisplayName) $($_.DisplayVersion)" } }
+          '--- old'; Install $old; $dir = "$env:ProgramFiles\PhotoClassy", "${env:ProgramFiles(x86)}\PhotoClassy" | ? { Test-Path $_ } | select -First 1; "dir: $dir"; Show
           Set-Content "$dir\config.json" '{"targetFolder":"D:\\UPGRADE_MARKER"}'
           '--- new'; Install $new; Show
           'config: ' + (Get-Content "$dir\config.json" -Raw)
