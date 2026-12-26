@@ -1,0 +1,28 @@
+name: upgrade-check
+on: push
+permissions:
+  contents: read
+  actions: read
+jobs:
+  check:
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - shell: pwsh
+        run: |
+          gh release download v1.0.0 --repo resious71/PhotoClassy --pattern '*.msi' --dir old
+          gh run download 51925382165 --repo resious71/PhotoClassy --name PhotoClassy-installer --dir new
+          $old = (Get-ChildItem old -Recurse -Filter *.msi)[0].FullName
+          $new = (Get-ChildItem new -Recurse -Filter *.msi)[0].FullName
+          function Install($m) { $p = Start-Process msiexec -ArgumentList "/i `"$m`" /qn /l*v install.log" -Wait -PassThru; "msiexec exit $($p.ExitCode)"; if ($p.ExitCode) { Get-Content install.log -Tail 40; exit 1 } }
+          $dir = "$env:ProgramFiles\PhotoClassy"
+          function Show { Get-ChildItem $dir -Include *.exe,*.dll,config.json -Recurse | % { "$($_.Name) $($_.VersionInfo.FileVersion)" }; icacls "$dir\config.json"
+            Get-ItemProperty HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\* | ? DisplayName -like 'PhotoClassy*' | % { "installed: $($_.DisplayName) $($_.DisplayVersion)" } }
+          '--- old'; Install $old; Show
+          Set-Content "$dir\config.json" '{"targetFolder":"D:\\UPGRADE_MARKER"}'
+          '--- new'; Install $new; Show
+          'config: ' + (Get-Content "$dir\config.json" -Raw)
+          if (-not (Select-String -Quiet UPGRADE_MARKER "$dir\config.json")) { throw 'config lost' }
+          foreach ($f in 'PhotoClassy.exe','PhotoClassy.Core.dll') { if ((Get-Item "$dir\$f").VersionInfo.FileVersion -ne '1.2.0.0') { throw "$f not upgraded" } }
+          'UPGRADE OK'
