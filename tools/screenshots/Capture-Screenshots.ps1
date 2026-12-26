@@ -231,6 +231,12 @@ try {
     Start-Sleep -Seconds 2
     Save-Window $main 'completed'
 
+    # 메시지 창 (설정 초기화 확인 → 아니요)
+    Invoke-Button $main 'ResetButton'
+    $message = Find-Window 'MessageWindow' 30
+    Save-Window $message 'message'
+    Invoke-Button $message 'NoButton'
+
     # 결과 폴더 구조
     Get-ChildItem $target -Directory -Recurse | ForEach-Object { $_.FullName.Substring($target.Length) } | Sort-Object |
         Set-Content -Path (Join-Path $OutDir 'tree.txt') -Encoding UTF8

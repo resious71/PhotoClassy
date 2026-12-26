@@ -3,7 +3,7 @@
 이 프로젝트의 주요 변경 사항을 기록합니다. 형식은 [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/)를,
 버전은 [Semantic Versioning](https://semver.org/lang/ko/)을 따릅니다.
 
-## [Unreleased]
+## [1.2.0] - 2026-12-26
 
 ### 수정
 - 중복 파일 "삭제"가 이전에 보관한 파일까지 `_Duplicates` 폴더째 지우던 문제. 이번에 감지된 파일만, 원본이 있을 때만 삭제
@@ -18,6 +18,8 @@
 - EXIF 시각에 소수 초가 있거나 자정이 24시로 기록되면 수정일로 분류하던 문제
 
 ### 변경
+- 화면 전체를 파스텔 톤의 모던한 디자인으로 개편 (메인, 작업 결과, 중복 확인, 메시지 창)
+- 로고와 앱 아이콘을 파스텔 색상으로 변경
 - 복사 모드에서 대상 폴더에 이미 있는 파일은 `_Duplicates` 로 다시 복사하지 않고 건너뜀
 
 ## [1.0.0] - 2026-10-15
@@ -39,4 +41,5 @@
 - 설정 저장/복원(`config.json`)과 설정 초기화
 - MSI 설치 파일과 .NET Framework 4.7.2 를 함께 설치하는 `PhotoClassySetup.exe`
 
+[1.2.0]: https://github.com/resious71/PhotoClassy/releases/tag/v1.2.0
 [1.0.0]: https://github.com/resious71/PhotoClassy/releases/tag/v1.0.0
