@@ -77,7 +77,8 @@ namespace PhotoClassy.Core.Duplicates
                     item.Status = FileItemStatus.Failed;
                     item.Error = $"해시 계산 실패 (파일 읽기 오류): {ex.Message}";
                     failed.Add(item);
-                    log?.Invoke(new LogEntry(LogLevel.Error, item.Error, item.SourcePath));
+                    log?.Invoke(new LogEntry(LogLevel.Error, item.Error, item.SourcePath,
+                        ex is UnauthorizedAccessException));
                 }
                 onHashed?.Invoke(item.SourcePath);
             });

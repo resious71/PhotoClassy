@@ -18,7 +18,6 @@ namespace PhotoClassy.Core.Dates
         private static readonly string[] ExifFormats =
         {
             "yyyy:MM:dd HH:mm:ss",
-            "yyyy:MM:dd HH:mm:ss.fff",
             "yyyy:MM:dd HH:mm",
             "yyyy-MM-dd HH:mm:ss",
             "yyyy-MM-ddTHH:mm:ss",
@@ -118,9 +117,13 @@ namespace PhotoClassy.Core.Dates
 
             var text = value.Trim().TrimEnd('\0').Trim();
 
-            // 시간대 접미사(예: +09:00, Z)는 무시하고 기록된 로컬 시각을 그대로 사용
-            if (text.Length > 19 && (text[19] == '+' || text[19] == '-' || text[19] == 'Z'))
+            // 소수 초(.12)와 시간대 접미사(예: +09:00, Z)는 무시하고 기록된 로컬 시각을 그대로 사용
+            if (text.Length > 19 && ".,+-Z ".IndexOf(text[19]) >= 0)
                 text = text.Substring(0, 19);
+
+            // 자정을 24시로 기록하는 기기(1~24시 표기)가 있다. 같은 날짜의 0시로 본다.
+            if (text.Length >= 16 && text[13] == ':' && string.CompareOrdinal(text, 11, "24", 0, 2) == 0)
+                text = text.Substring(0, 11) + "00" + text.Substring(13);
 
             if (!DateTime.TryParseExact(text, ExifFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed))
                 return false;

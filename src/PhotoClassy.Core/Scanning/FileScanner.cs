@@ -10,6 +10,11 @@ namespace PhotoClassy.Core.Scanning
     /// <summary>소스 폴더를 재귀적으로 탐색하여 파일 목록을 수집한다.</summary>
     public static class FileScanner
     {
+        private static readonly HashSet<string> SystemFolderNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "$RECYCLE.BIN", "RECYCLER", "System Volume Information"
+        };
+
         /// <param name="roots">탐색할 폴더 목록.</param>
         /// <param name="excludedFolders">탐색에서 제외할 폴더 (대상 폴더 등). 하위 폴더도 모두 제외된다.</param>
         /// <param name="log">접근할 수 없는 폴더 등을 기록.</param>
@@ -47,7 +52,8 @@ namespace PhotoClassy.Core.Scanning
                     catch (Exception ex) when (ex is UnauthorizedAccessException || ex is IOException
                                                || ex is System.Security.SecurityException)
                     {
-                        log?.Invoke(new LogEntry(LogLevel.Error, $"폴더를 읽을 수 없습니다: {ex.Message}", directory));
+                        log?.Invoke(new LogEntry(LogLevel.Error, $"폴더를 읽을 수 없습니다: {ex.Message}", directory,
+                            !(ex is IOException)));
                         continue;
                     }
 
@@ -66,7 +72,8 @@ namespace PhotoClassy.Core.Scanning
                     catch (Exception ex) when (ex is UnauthorizedAccessException || ex is IOException
                                                || ex is System.Security.SecurityException)
                     {
-                        log?.Invoke(new LogEntry(LogLevel.Error, $"하위 폴더를 읽을 수 없습니다: {ex.Message}", directory));
+                        log?.Invoke(new LogEntry(LogLevel.Error, $"하위 폴더를 읽을 수 없습니다: {ex.Message}", directory,
+                            !(ex is IOException)));
                         continue;
                     }
 
@@ -75,7 +82,12 @@ namespace PhotoClassy.Core.Scanning
                     for (var i = subdirectories.Length - 1; i >= 0; i--)
                     {
                         var sub = subdirectories[i];
-                        if (IsReparsePoint(sub))
+                        if (IsSystemFolder(sub))
+                        {
+                            log?.Invoke(new LogEntry(LogLevel.Info, "휴지통/시스템 폴더는 건너뜁니다.", sub));
+                            continue;
+                        }
+                        if (NativePath.IsLinkFolder(sub))
                         {
                             log?.Invoke(new LogEntry(LogLevel.Info, "바로 가기/정션 폴더는 건너뜁니다.", sub));
                             continue;
@@ -96,11 +108,16 @@ namespace PhotoClassy.Core.Scanning
             return false;
         }
 
-        private static bool IsReparsePoint(string path)
+        /// <summary>휴지통, System Volume Information 등 Windows 가 관리하는 폴더 (이름 또는 숨김+시스템 속성으로 판단).</summary>
+        private static bool IsSystemFolder(string path)
         {
+            if (SystemFolderNames.Contains(Path.GetFileName(path)))
+                return true;
+
+            const FileAttributes hiddenSystem = FileAttributes.Hidden | FileAttributes.System;
             try
             {
-                return (File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0;
+                return (File.GetAttributes(path) & hiddenSystem) == hiddenSystem;
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {

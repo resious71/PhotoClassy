@@ -16,6 +16,7 @@ namespace PhotoClassy.Views
             InitializeComponent();
             _viewModel = new MainViewModel(new DialogService(this), SettingsService.ForInstallFolder());
             _viewModel.LogAdded += OnLogAdded;
+            _viewModel.CloseRequested += (s, e) => Close();
             DataContext = _viewModel;
         }
 

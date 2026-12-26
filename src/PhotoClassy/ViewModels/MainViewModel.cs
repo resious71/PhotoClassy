@@ -38,6 +38,7 @@ namespace PhotoClassy.ViewModels
         private string _includeText = string.Empty;
         private string _excludeText = string.Empty;
         private bool _isRunning;
+        private bool _closeWhenFinished;
 
         private string _stageText = ProcessingStage.Idle.ToDisplayText();
         private double _progressPercent;
@@ -201,9 +202,19 @@ namespace PhotoClassy.ViewModels
         {
             if (IsRunning)
             {
+                if (_closeWhenFinished)
+                    return false;
                 if (!_dialogs.Confirm("작업이 진행 중입니다. 작업을 취소하고 종료하시겠습니까?"))
                     return false;
-                _cancellation?.Cancel();
+
+                // 바로 종료하면 복사 중이던 파일이 대상 폴더에 불완전하게 남으므로, 작업이 멈춘 뒤에 닫는다.
+                // (확인 창이 떠 있는 동안 작업이 끝났으면 그대로 닫는다)
+                if (IsRunning)
+                {
+                    _closeWhenFinished = true;
+                    Cancel();
+                    return false;
+                }
             }
             TrySaveSettings();
             return true;
@@ -371,6 +382,11 @@ namespace PhotoClassy.ViewModels
             FlushLog();
             _lastResult = result;
             OnTick();
+            if (_closeWhenFinished)
+            {
+                CloseRequested?.Invoke(this, EventArgs.Empty);
+                return;
+            }
             ShowCompletion(result);
         }
 
@@ -383,12 +399,12 @@ namespace PhotoClassy.ViewModels
             {
                 if (_dialogs.AskDeleteDuplicates(result.Duplicates, result.DuplicatesFolder))
                 {
-                    var deleted = DuplicateCleaner.DeleteAll(result.TargetFolder, out var error);
+                    var deleted = DuplicateCleaner.Delete(result.TargetFolder, result.DuplicateFiles, out var error);
                     AddLog(new LogEntry(LogLevel.Info, $"_Duplicates 폴더에서 {deleted}개 파일을 삭제했습니다.",
                         result.DuplicatesFolder));
                     if (error != null)
                     {
-                        AddLog(new LogEntry(LogLevel.Error, error, result.DuplicatesFolder));
+                        AddLog(new LogEntry(LogLevel.Warning, error, result.DuplicatesFolder));
                         _dialogs.ShowWarning(error);
                     }
                 }
@@ -438,7 +454,7 @@ namespace PhotoClassy.ViewModels
                     var r = _lastResult;
                     builder.AppendLine($"시작: {r.StartTime:yyyy-MM-dd HH:mm:ss}, 완료: {r.EndTime:yyyy-MM-dd HH:mm:ss}, " +
                                        $"소요: {TimeFormatter.Korean(r.Duration)}");
-                    builder.AppendLine($"전체 {r.TotalFiles}, 이동/복사 {r.Transferred}, 중복 {r.Duplicates}, " +
+                    builder.AppendLine($"전체 {r.TotalFiles}, 이동/복사 {r.Transferred}, 중복 {r.Duplicates}, 이미 있음 {r.AlreadyInTarget}, " +
                                        $"실패 {r.Failed}, 건너뜀 {r.Skipped}");
                 }
                 builder.AppendLine(new string('-', 80));
@@ -482,6 +498,9 @@ namespace PhotoClassy.ViewModels
 
         /// <summary>로그가 추가되었을 때 (뷰에서 자동 스크롤용).</summary>
         public event EventHandler LogAdded;
+
+        /// <summary>종료를 요청한 뒤 작업이 멈춰 창을 닫아도 될 때.</summary>
+        public event EventHandler CloseRequested;
 
         private void ResetProgress()
         {

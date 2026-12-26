@@ -9,7 +9,7 @@
         <TextBlock x:Name="CountText" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8" />
         <TextBlock Text="_Duplicates 폴더에 저장되어 있습니다." />
         <TextBlock x:Name="FolderText" Foreground="Gray" TextWrapping="Wrap" Margin="0,2,0,12" />
-        <TextBlock Text="이 파일들을 삭제하시겠습니까?" Margin="0,0,0,16" />
+        <TextBlock Text="이번에 감지된 파일만 삭제하시겠습니까? (이전에 보관한 파일은 유지됩니다)" Margin="0,0,0,16" />
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
             <Button Content="삭제" Click="OnDelete" AutomationProperties.AutomationId="DeleteButton" MinWidth="90" />
             <Button Content="보관" Click="OnKeep" AutomationProperties.AutomationId="KeepButton" MinWidth="90" IsDefault="True" IsCancel="True" />

@@ -22,6 +22,8 @@ namespace PhotoClassy.Views
             AddRow(StatsGrid, "전체 처리 파일 수", $"{result.TotalFiles:N0}개");
             AddRow(StatsGrid, "이동/복사된 파일 수", $"{result.Transferred:N0}개");
             AddRow(StatsGrid, "중복 파일 수", $"{result.Duplicates:N0}개");
+            if (result.AlreadyInTarget > 0)
+                AddRow(StatsGrid, "이미 있어 건너뛴 파일", $"{result.AlreadyInTarget:N0}개 (대상 폴더에 같은 파일 존재)");
             AddRow(StatsGrid, "실패한 파일 수", $"{result.Failed:N0}개");
             AddRow(StatsGrid, "건너뛴 파일 수", result.SkippedHiddenOrSystem > 0
                 ? $"{result.Skipped:N0}개 (확장자 필터, 숨김/시스템 파일 {result.SkippedHiddenOrSystem:N0}개 포함)"

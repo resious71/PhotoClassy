@@ -8,6 +8,10 @@ namespace PhotoClassy.Core.Engine
         Pending,
         Transferred,
         Duplicate,
+
+        /// <summary>복사 모드에서 대상 폴더에 같은 내용의 파일이 이미 있어 복사하지 않음.</summary>
+        AlreadyInTarget,
+
         Failed
     }
 

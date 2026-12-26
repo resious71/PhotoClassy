@@ -35,7 +35,7 @@
 | 📅 **날짜별 자동 분류** | EXIF `DateTimeOriginal` → `DateTime` → 수정일 → 생성일 순서로 날짜를 정해 `YYYY/MM` 또는 `YYYY/MM/DD` 폴더에 정리 |
 | 📂 **여러 소스 폴더** | 여러 폴더를 한 번에 추가하고, 하위 폴더까지 모두 처리 |
 | 🔁 **이동 / 복사** | 다른 드라이브로 이동할 때는 복사 → 크기·SHA256 검증 → 검증에 성공해야만 원본 삭제 |
-| 🧬 **중복 파일 감지** | 파일명이 달라도 내용이 같으면 중복. 이미 정리된 대상 폴더의 파일과도 비교해 재실행에도 안전 |
+| 🧬 **중복 파일 감지** | 파일명이 달라도 내용이 같으면 중복. 이미 정리된 대상 폴더의 파일과도 비교해, 복사 모드로 다시 실행하면 이미 있는 파일은 건너뜀 |
 | 🎞️ **RAW·동영상 지원** | CR2, NEF, ARW, MOV, MP4 등도 기본 대상 (EXIF 가 없으면 수정일로 분류) |
 | 🔎 **확장자 필터** | 포함/제외 확장자 지정 (겹치면 제외 우선). Thumbs.db 같은 숨김/시스템 파일은 항상 제외 |
 | ⏱️ **진행 상황** | 단계별 진행률, 경과·평균·남은 시간, 예상 완료 시각, 실시간 로그 |
@@ -51,7 +51,7 @@
     <td width="50%"><img src="docs/images/screenshots/progress.png" alt="진행 화면" /><br /><sub><b>진행</b> — 단계, 진행률, 남은 시간, 실시간 로그</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/images/screenshots/duplicates.png" alt="중복 파일 확인" /><br /><sub><b>중복 파일 확인</b> — _Duplicates 폴더 삭제 또는 보관</sub></td>
+    <td><img src="docs/images/screenshots/duplicates.png" alt="중복 파일 확인" /><br /><sub><b>중복 파일 확인</b> — 이번에 감지된 중복 파일 삭제 또는 보관</sub></td>
     <td><img src="docs/images/screenshots/summary.png" alt="작업 결과" /><br /><sub><b>작업 결과</b> — 처리 통계와 작업 시간</sub></td>
   </tr>
 </table>
@@ -122,10 +122,10 @@ flowchart LR
 
 | 단계 | 내용 |
 |------|------|
-| **스캔** | 소스 폴더를 하위까지 탐색합니다. 대상 폴더와 바로 가기(정션) 폴더는 건너뜁니다. |
+| **스캔** | 소스 폴더를 하위까지 탐색합니다. 대상 폴더, 바로 가기(정션) 폴더, 휴지통 같은 시스템 폴더는 건너뜁니다. |
 | **필터** | 포함/제외 확장자를 적용합니다. 둘 다 비어 있으면 모든 파일이 대상이고, 숨김/시스템 파일은 항상 제외합니다. |
 | **날짜** | EXIF `DateTimeOriginal` → `DateTime` → 파일 수정일 → 생성일. EXIF 에 기록된 시각을 그대로 쓰며 시간대 보정은 하지 않습니다. 대체 날짜를 쓰면 로그에 ⚠️ 로 표시합니다. |
-| **중복** | 크기가 같은 파일만 SHA256 을 계산합니다. 이번 소스 파일끼리, 그리고 대상 폴더에 이미 있는 파일과 비교합니다. |
+| **중복** | 크기가 같은 파일만 SHA256 을 계산합니다. 이번 소스 파일끼리, 그리고 대상 폴더에 이미 있는 파일과 비교합니다. 복사 모드에서는 대상 폴더에 이미 있는 파일을 다시 복사하지 않습니다. |
 | **이동/복사** | 같은 드라이브 이동은 파일 시스템 이동, 다른 드라이브는 복사 후 검증을 거쳐 원본을 삭제합니다. 검증에 실패하면 원본을 그대로 둡니다. |
 
 개별 파일 오류는 로그에 기록하고 계속 진행하며, 디스크가 가득 차거나 대상 폴더에 접근할 수 없게 되면 작업을 멈춥니다.
@@ -195,7 +195,7 @@ git push origin v1.0.0
 
 또는 GitHub 의 **Actions → release → Run workflow** 에서 버전(예: `v1.0.1`)을 입력해 실행하면 태그와 릴리스가 함께 만들어집니다.
 
-버전은 `src/PhotoClassy/PhotoClassy.csproj`, `installer/PhotoClassy.Installer/Package.wxs`, `installer/PhotoClassy.Bundle/Bundle.wxs` 에 있습니다.
+버전은 `src/Directory.Build.props`, `installer/PhotoClassy.Installer/Package.wxs`, `installer/PhotoClassy.Bundle/Bundle.wxs` 에 있습니다. 세 곳을 모두 올려야 업그레이드 설치 때 파일이 교체됩니다.
 
 ## 🤝 기여하기
 
