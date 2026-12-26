@@ -9,6 +9,9 @@ public class DateExtractorTests
     [InlineData("2026:01:15 10:20:30", 2026, 1, 15)]
     [InlineData("2025:12:31 23:59:59+09:00", 2025, 12, 31)]
     [InlineData("2024-02-29 08:00:00", 2024, 2, 29)]
+    [InlineData("2024:01:02 24:00:00", 2024, 1, 2)]
+    [InlineData("2024:01:02 03:04:05.12", 2024, 1, 2)]
+    [InlineData("2024:01:02 03:04:05.123+09:00", 2024, 1, 2)]
     public void ParsesExifDates(string raw, int y, int m, int d)
     {
         Assert.True(ExifDateExtractor.TryParseExifDate(raw, out var date));

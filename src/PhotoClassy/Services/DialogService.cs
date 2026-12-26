@@ -9,7 +9,6 @@ namespace PhotoClassy.Services
 {
     public class DialogService : IDialogService
     {
-        private const string Title = "PhotoClassy";
         private readonly Window _owner;
 
         public DialogService(Window owner)
@@ -42,17 +41,16 @@ namespace PhotoClassy.Services
             return dialog.ShowDialog(_owner) == true ? dialog.FileName : null;
         }
 
-        public void ShowInfo(string message) =>
-            MessageBox.Show(_owner, message, Title, MessageBoxButton.OK, MessageBoxImage.Information);
+        public void ShowInfo(string message) => ShowMessage(MessageKind.Info, message);
 
-        public void ShowWarning(string message) =>
-            MessageBox.Show(_owner, message, Title, MessageBoxButton.OK, MessageBoxImage.Warning);
+        public void ShowWarning(string message) => ShowMessage(MessageKind.Warning, message);
 
-        public void ShowError(string message) =>
-            MessageBox.Show(_owner, message, Title, MessageBoxButton.OK, MessageBoxImage.Error);
+        public void ShowError(string message) => ShowMessage(MessageKind.Error, message);
 
-        public bool Confirm(string message) =>
-            MessageBox.Show(_owner, message, Title, MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
+        public bool Confirm(string message) => ShowMessage(MessageKind.Question, message);
+
+        private bool ShowMessage(MessageKind kind, string message) =>
+            new MessageWindow(kind, message) { Owner = _owner }.ShowDialog() == true;
 
         public bool AskDeleteDuplicates(int duplicateCount, string duplicatesFolder)
         {

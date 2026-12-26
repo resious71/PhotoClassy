@@ -83,10 +83,14 @@ public class ClassificationEngineTests
         Assert.Equal(1, first.Duplicates);
         Assert.True(File.Exists(dir.Combine("out", "_Duplicates", "2024", "05", "copy-of-a.jpg")));
 
-        // 재실행: 대상 폴더에 이미 있는 파일과 같으므로 모두 중복
-        var second = Run(settings);
+        // 복사 모드 재실행: 대상 폴더에 이미 있는 파일은 다시 복사하지 않는다 (여유 공간도 필요 없음)
+        var before = Directory.GetFiles(dir.Combine("out"), "*", SearchOption.AllDirectories).Length;
+        var second = Run(settings, freeSpace: _ => 0);
+        Assert.Equal(RunStatus.Completed, second.Status);
         Assert.Equal(0, second.Transferred);
-        Assert.Equal(3, second.Duplicates);
+        Assert.Equal(0, second.Duplicates);
+        Assert.Equal(3, second.AlreadyInTarget);
+        Assert.Equal(before, Directory.GetFiles(dir.Combine("out"), "*", SearchOption.AllDirectories).Length);
     }
 
     [Fact]

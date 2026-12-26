@@ -179,8 +179,11 @@ namespace PhotoClassy.Core.Operations
                 return;
             try
             {
-                if (File.Exists(path))
-                    File.Delete(path);
+                if (!File.Exists(path))
+                    return;
+                // 읽기 전용 원본의 사본은 속성도 복사되어 그대로는 삭제되지 않는다.
+                File.SetAttributes(path, FileAttributes.Normal);
+                File.Delete(path);
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {

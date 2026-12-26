@@ -61,6 +61,9 @@ namespace PhotoClassy.Core.Validation
                 result.TargetMissing = true;
             }
 
+            // 링크나 네트워크 드라이브로 같은 폴더를 다르게 지정한 경우도 찾도록 실제 경로로 비교한다.
+            var realSources = validSources.Select(NativePath.ResolveRealPath).ToList();
+
             // 소스끼리 포함 관계 (같은 폴더 중복 포함)
             for (var i = 0; i < validSources.Count; i++)
             {
@@ -68,11 +71,13 @@ namespace PhotoClassy.Core.Validation
                 {
                     var a = validSources[i];
                     var b = validSources[j];
-                    if (PathUtil.AreSame(a, b))
-                        result.Errors.Add($"같은 소스 폴더가 두 번 추가되었습니다: {a}");
-                    else if (PathUtil.IsSameOrUnder(a, b))
+                    var realA = realSources[i];
+                    var realB = realSources[j];
+                    if (PathUtil.AreSame(realA, realB))
+                        result.Errors.Add($"같은 소스 폴더가 두 번 추가되었습니다: {(PathUtil.AreSame(a, b) ? a : $"{a} = {b}")}");
+                    else if (PathUtil.IsSameOrUnder(realA, realB))
                         result.Errors.Add($"소스 폴더가 다른 소스 폴더 안에 있습니다: {a} ⊂ {b}");
-                    else if (PathUtil.IsSameOrUnder(b, a))
+                    else if (PathUtil.IsSameOrUnder(realB, realA))
                         result.Errors.Add($"소스 폴더가 다른 소스 폴더 안에 있습니다: {b} ⊂ {a}");
                 }
             }
@@ -80,13 +85,16 @@ namespace PhotoClassy.Core.Validation
             // 대상과 소스의 겹침
             if (target != null)
             {
-                foreach (var source in validSources)
+                var realTarget = NativePath.ResolveRealPath(target);
+                for (var i = 0; i < validSources.Count; i++)
                 {
-                    if (PathUtil.AreSame(target, source))
+                    var source = validSources[i];
+                    var realSource = realSources[i];
+                    if (PathUtil.AreSame(realTarget, realSource))
                         result.Errors.Add($"대상 폴더가 소스 폴더와 같습니다: {source}");
-                    else if (PathUtil.IsSameOrUnder(target, source))
+                    else if (PathUtil.IsSameOrUnder(realTarget, realSource))
                         result.Errors.Add($"대상 폴더가 소스 폴더 안에 있습니다: {target} ⊂ {source}");
-                    else if (PathUtil.IsSameOrUnder(source, target))
+                    else if (PathUtil.IsSameOrUnder(realSource, realTarget))
                         result.Errors.Add($"소스 폴더가 대상 폴더 안에 있습니다: {source} ⊂ {target}");
                 }
             }

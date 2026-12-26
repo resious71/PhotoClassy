@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using PhotoClassy.Core.Duplicates;
 
 namespace PhotoClassy.Core.Engine
 {
@@ -27,6 +29,12 @@ namespace PhotoClassy.Core.Engine
         /// <summary>_Duplicates 로 보낸 중복 파일 수.</summary>
         public int Duplicates { get; set; }
 
+        /// <summary>이번 작업에서 _Duplicates 로 보낸 파일 목록 (삭제 확인용).</summary>
+        public List<DuplicateFile> DuplicateFiles { get; } = new List<DuplicateFile>();
+
+        /// <summary>복사 모드에서 대상 폴더에 이미 같은 파일이 있어 복사하지 않은 파일 수.</summary>
+        public int AlreadyInTarget { get; set; }
+
         public int Failed { get; set; }
 
         /// <summary>건너뛴 파일 수 (확장자 필터 + 숨김/시스템 파일).</summary>
@@ -53,8 +61,8 @@ namespace PhotoClassy.Core.Engine
 
         public TimeSpan Duration => EndTime - StartTime;
 
-        /// <summary>실제로 처리(성공/중복/실패)된 파일 수.</summary>
-        public int Processed => Transferred + Duplicates + Failed;
+        /// <summary>실제로 처리(성공/중복/이미 있음/실패)된 파일 수.</summary>
+        public int Processed => Transferred + Duplicates + AlreadyInTarget + Failed;
 
         public TimeSpan AveragePerFile => Processed == 0 ? TimeSpan.Zero : TimeSpan.FromTicks(Duration.Ticks / Processed);
 
@@ -73,9 +81,10 @@ namespace PhotoClassy.Core.Engine
                     case RunStatus.Aborted:
                         return $"오류로 작업이 중단되었습니다: {AbortReason}";
                     default:
-                        return Failed == 0
-                            ? $"작업이 완료되었습니다. {Transferred + Duplicates}개 파일 처리됨."
-                            : $"작업이 완료되었습니다. {Transferred + Duplicates}개 성공, {Failed}개 실패.";
+                        return (Failed == 0
+                                   ? $"작업이 완료되었습니다. {Transferred + Duplicates}개 파일 처리됨."
+                                   : $"작업이 완료되었습니다. {Transferred + Duplicates}개 성공, {Failed}개 실패.")
+                               + (AlreadyInTarget > 0 ? $" 이미 있는 {AlreadyInTarget}개는 건너뜀." : string.Empty);
                 }
             }
         }

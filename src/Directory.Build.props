@@ -1,0 +1,9 @@
+<Project>
+  <PropertyGroup>
+    <!--
+      앱과 Core 의 공통 버전. 릴리스할 때마다 반드시 올릴 것:
+      MSI 업그레이드는 파일 버전이 같은 DLL/EXE 를 교체하지 않는다.
+    -->
+    <Version>1.2.0</Version>
+  </PropertyGroup>
+</Project>

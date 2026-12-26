@@ -51,9 +51,14 @@ namespace PhotoClassy.Core.Engine
         {
             if (settings == null) throw new ArgumentNullException(nameof(settings));
             settings = settings.Clone();
-            log = log ?? (_ => { });
-
             var result = new ClassificationResult { StartTime = DateTime.Now };
+            var userLog = log;
+            log = entry =>
+            {
+                if (entry.IsPermissionError)
+                    result.HadPermissionErrors = true;
+                userLog?.Invoke(entry);
+            };
             var reporter = new Reporter(progress, result.StartTime);
             var sources = new List<string>();
             var movedFromFolders = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -131,8 +136,6 @@ namespace PhotoClassy.Core.Engine
                     $"필터 적용: 대상 {items.Count}개, 건너뜀 {result.Skipped}개" +
                     (result.SkippedHiddenOrSystem > 0 ? $" (숨김/시스템 파일 {result.SkippedHiddenOrSystem}개 포함)" : string.Empty)));
 
-                CheckFreeSpace(settings, items, target);
-
                 // 3. 날짜 추출 (병렬)
                 ExtractDates(items, result, reporter, log, cancellationToken);
 
@@ -156,6 +159,8 @@ namespace PhotoClassy.Core.Engine
                 result.Failed += hashFailures;
                 log(new LogEntry(LogLevel.Info,
                     $"중복 검사 완료: 대상 폴더 기존 파일 {existing.Count}개와 비교, 중복 {duplicateCount}개"));
+
+                CheckFreeSpace(settings, items, target);
 
                 // 5. 이동/복사
                 Transfer(settings, target, items, result, reporter, log, movedFromFolders, cancellationToken);
@@ -272,6 +277,15 @@ namespace PhotoClassy.Core.Engine
                     }
                 }
 
+                if (IsAlreadyInTarget(settings, item))
+                {
+                    // 복사 모드는 원본이 그대로 남으므로, 다시 실행할 때마다 _Duplicates 에 사본이 쌓이지 않게 건너뛴다.
+                    item.Status = FileItemStatus.AlreadyInTarget;
+                    result.AlreadyInTarget++;
+                    log(new LogEntry(LogLevel.Info, $"대상 폴더에 이미 있어 복사하지 않습니다 ({item.DuplicateOf})", item.SourcePath));
+                    continue;
+                }
+
                 var duplicate = item.IsDuplicate;
                 var folder = TargetPathBuilder.BuildFolder(target, item.CaptureDate ?? DateTime.Now, settings.Format, duplicate);
                 var outcome = _transferService.Transfer(item.SourcePath, folder, target, settings.Operation, item.Hash,
@@ -304,6 +318,7 @@ namespace PhotoClassy.Core.Engine
                 {
                     item.Status = FileItemStatus.Duplicate;
                     result.Duplicates++;
+                    result.DuplicateFiles.Add(new DuplicateFile(outcome.DestinationPath, item.DuplicateOf));
                     log(new LogEntry(LogLevel.Duplicate,
                         $"중복 파일 ({item.DuplicateOf} 와 동일) → {outcome.DestinationPath}", item.SourcePath));
                 }
@@ -318,12 +333,18 @@ namespace PhotoClassy.Core.Engine
             reporter.Report(work.Count, null, force: true);
         }
 
+        /// <summary>복사 모드에서, 이번 작업 전부터 대상 폴더에 있던 파일과 내용이 같은지.</summary>
+        private static bool IsAlreadyInTarget(AppSettings settings, FileItem item)
+        {
+            return settings.Operation == FileOperation.Copy && item.IsDuplicate && item.DuplicateOfItem == null;
+        }
+
         private void CheckFreeSpace(AppSettings settings, List<FileItem> items, string target)
         {
             long required = 0;
             foreach (var item in items)
             {
-                if (item.Status == FileItemStatus.Failed)
+                if (item.Status == FileItemStatus.Failed || IsAlreadyInTarget(settings, item))
                     continue;
                 if (settings.Operation == FileOperation.Copy || !_transferService.IsSameVolume(item.SourcePath, target))
                     required += item.Size;

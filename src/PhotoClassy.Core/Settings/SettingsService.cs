@@ -85,9 +85,24 @@ namespace PhotoClassy.Core.Settings
                 return;
             }
 
-            if (File.Exists(FilePath))
-                File.Delete(FilePath);
-            File.Move(tempPath, FilePath);
+            if (!File.Exists(FilePath))
+            {
+                File.Move(tempPath, FilePath);
+                return;
+            }
+
+            try
+            {
+                // 삭제 후 이동하면 설치 때 config.json 에 준 Users 쓰기 권한이 사라지므로, 권한이 유지되는 Replace 를 쓴다.
+                File.Replace(tempPath, FilePath, null);
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException
+                                       || ex is PlatformNotSupportedException)
+            {
+                // Replace 를 지원하지 않는 파일 시스템 등: 기존 파일에 직접 덮어쓴다.
+                File.WriteAllText(FilePath, json, encoding);
+                File.Delete(tempPath);
+            }
         }
 
         /// <summary>설정을 기본값으로 초기화하고 저장한다.</summary>

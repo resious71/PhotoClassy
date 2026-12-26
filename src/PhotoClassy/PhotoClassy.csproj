@@ -11,11 +11,14 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>PhotoClassy.ico</ApplicationIcon>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
-    <Version>1.0.0</Version>
     <Product>PhotoClassy</Product>
     <Description>사진 자동 분류 애플리케이션</Description>
     <Copyright>Copyright © 2026</Copyright>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="..\..\docs\images\logo.png" Link="Assets\logo.png" />
+  </ItemGroup>
 
   <ItemGroup>
     <Reference Include="System.Windows.Forms" />

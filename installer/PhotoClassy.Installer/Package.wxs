@@ -6,7 +6,7 @@
   <!-- UpgradeCode 는 절대 변경하지 말 것 (업그레이드/제거 식별자) -->
   <Package Name="PhotoClassy"
            Manufacturer="PhotoClassy"
-           Version="1.0.0.0"
+           Version="1.2.0.0"
            UpgradeCode="7B1E4C2A-5D8F-4A61-9C3E-2F0B6D4A8E17"
            Language="1042"
            Codepage="949"
@@ -14,7 +14,12 @@
 
     <SummaryInformation Description="PhotoClassy - 사진 자동 분류" />
 
-    <MajorUpgrade DowngradeErrorMessage="더 최신 버전의 PhotoClassy 가 이미 설치되어 있습니다." />
+    <!--
+      afterInstallExecute: 새 버전을 먼저 설치한 뒤 이전 버전을 제거한다.
+      기본값(먼저 제거)이면 업그레이드할 때 사용자의 config.json 이 이전 버전과 함께 삭제된다.
+      이 방식에서는 파일 버전이 같은 DLL/EXE 가 교체되지 않으므로 릴리스마다 src/Directory.Build.props 버전을 올려야 한다.
+    -->
+    <MajorUpgrade Schedule="afterInstallExecute" DowngradeErrorMessage="더 최신 버전의 PhotoClassy 가 이미 설치되어 있습니다." />
     <MediaTemplate EmbedCab="yes" />
 
     <Icon Id="AppIcon.ico" SourceFile="..\..\src\PhotoClassy\PhotoClassy.ico" />

@@ -13,12 +13,13 @@ namespace PhotoClassy.Core.Logging
 
     public class LogEntry
     {
-        public LogEntry(LogLevel level, string message, string path = null)
+        public LogEntry(LogLevel level, string message, string path = null, bool isPermissionError = false)
         {
             Time = DateTime.Now;
             Level = level;
             Message = message;
             Path = path;
+            IsPermissionError = isPermissionError;
         }
 
         public DateTime Time { get; }
@@ -29,6 +30,9 @@ namespace PhotoClassy.Core.Logging
 
         /// <summary>관련 파일 경로 (없으면 null).</summary>
         public string Path { get; }
+
+        /// <summary>권한이 없어 생긴 오류인지 (관리자 권한 재실행 안내용).</summary>
+        public bool IsPermissionError { get; }
 
         public string Icon
         {
